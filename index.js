@@ -48,6 +48,25 @@ app.get('/razao-extremos', (req, res) => res.json({
   menorRazao: personagensNaruto.reduce((acc, curr) => (curr.chakra / curr.idade) < (acc.chakra / acc.idade) ? curr : acc).nome
 }));
 
+// Endpoint bônus: Resumo de todas as respostas
+app.get('/', (req, res) => res.json({
+  "1_Vetor_Nomes": personagensNaruto.filter(p => p.sobrenome !== null).map(p => p.nome),
+  "2_Folha_Menores": personagensNaruto.filter(p => p.ehDaFolha && p.idade < 18),
+  "3_Qtd_Kekkei_Genkai": personagensNaruto.filter(p => p.possuiKekkeiGenkai).length,
+  "4_Chakras_Jonin": personagensNaruto.filter(p => p.nivel === "Jonin").map(p => p.chakra),
+  "5_Estatisticas_Chakra": {
+    total: personagensNaruto.reduce((acc, p) => acc + p.chakra, 0),
+    media: personagensNaruto.reduce((acc, p) => acc + p.chakra, 0) / personagensNaruto.length,
+    menor: Math.min(...personagensNaruto.map(p => p.chakra)),
+    maior: Math.max(...personagensNaruto.map(p => p.chakra))
+  },
+  "6_Razao_Media_Chunin": personagensNaruto.filter(p => p.nivel === "Chunin").map(p => p.chakra / p.idade).reduce((acc, razao, _, arr) => acc + razao / arr.length, 0),
+  "7_Maior_Menor_Razao": {
+    maior: personagensNaruto.reduce((acc, curr) => (curr.chakra / curr.idade) > (acc.chakra / acc.idade) ? curr : acc).nome,
+    menor: personagensNaruto.reduce((acc, curr) => (curr.chakra / curr.idade) < (acc.chakra / acc.idade) ? curr : acc).nome
+  }
+}));
+
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => console.log(`API rodando na porta ${PORT}`));
 
